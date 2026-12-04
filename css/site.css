@@ -150,10 +150,7 @@ body:has(> main > .narrow:only-child > .status-line:only-child) > .site-footer {
   display: inline-flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none;
   font-weight: 700; font-size: 1.12rem; letter-spacing: 0.01em; white-space: nowrap;
 }
-.brand-mark {
-  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none;
-  background: var(--primary); color: var(--on-primary); font-size: 1rem;
-}
+.brand-mark { width: 40px; height: 40px; flex: none; display: block; } /* the course logo, the same file as the tab icon */
 .top-links { display: none; margin-left: auto; gap: 6px; }
 .top-links a {
   position: relative; color: var(--text); text-decoration: none; padding: 10px 16px; border-radius: 12px;

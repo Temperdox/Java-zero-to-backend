@@ -91,7 +91,7 @@ function headerHtml() {
       <span class="burger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
       <span class="burger-label">Menu</span>
     </button>
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-code"></i></span><span class="brand-text">${esc(COURSE.title)}</span></a>
+    <a class="brand" href="index.html"><img class="brand-mark" src="img/favicon.svg" alt="" width="40" height="40"><span class="brand-text">${esc(COURSE.title)}</span></a>
     <nav class="top-links" aria-label="Main">
       ${link('index.html', 'Home')}${link('capstone.html', 'Capstone')}${link('results.html', 'Results')}${link('about.html', 'About')}
     </nav>
@@ -118,7 +118,7 @@ function settingsHtml() {
 function footerHtml() {
   return `<div class="wrap footer-grid">
     <div class="footer-brand">
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-code"></i></span><span class="brand-text">${esc(COURSE.title)}</span></a>
+      <a class="brand" href="index.html"><img class="brand-mark" src="img/favicon.svg" alt="" width="40" height="40"><span class="brand-text">${esc(COURSE.title)}</span></a>
       <p>A self-paced course from your first Java program to a secured backend API. Java runs in your browser, so there is nothing to install.</p>
     </div>
     <nav aria-label="Footer">

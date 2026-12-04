@@ -55,12 +55,18 @@ export function drawCertificate(canvas, cert, report) {
   roundRect(ctx, 92, 92, W - 184, H - 184, 26);
   ctx.stroke();
 
-  // Emblem.
-  ctx.fillStyle = '#C35627';
-  ctx.beginPath(); ctx.arc(W / 2, 250, 70, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#FBF7F3'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.beginPath(); ctx.moveTo(W / 2 - 18, 222); ctx.lineTo(W / 2 - 46, 250); ctx.lineTo(W / 2 - 18, 278); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(W / 2 + 18, 222); ctx.lineTo(W / 2 + 46, 250); ctx.lineTo(W / 2 + 18, 278); ctx.stroke();
+  // Emblem: the course logo, the same artwork as img/favicon.svg (64 by 64 units), drawn 150 pixels wide.
+  const logo = 150;
+  const s = logo / 64;
+  const lx = W / 2 - logo / 2;
+  const ly = 250 - logo / 2;
+  ctx.fillStyle = '#E08A5E';
+  roundRect(ctx, lx, ly, logo, logo, 16 * s);
+  ctx.fill();
+  ctx.strokeStyle = '#14262B'; ctx.lineWidth = 6 * s; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const pt = (x, y) => [lx + x * s, ly + y * s];
+  ctx.beginPath(); ctx.moveTo(...pt(24, 20)); ctx.lineTo(...pt(12, 32)); ctx.lineTo(...pt(24, 44)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(...pt(40, 20)); ctx.lineTo(...pt(52, 32)); ctx.lineTo(...pt(40, 44)); ctx.stroke();
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#30525C';
