@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CheerpJ spike</title>
+<script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script></head>
+<body><pre id="log"></pre><pre id="console"></pre>
+<script>
+const log = (m) => { document.getElementById('log').textContent += m + "\n"; };
+window.spike = async function(version) {
+  const t0 = performance.now();
+  await cheerpjInit({ version, status: 'none' });
+  log('init ' + version + ' ' + Math.round(performance.now()-t0) + 'ms');
+  const src = `import javax.crypto.Mac; import javax.crypto.spec.SecretKeySpec; import java.util.*;
+public class Main { public static void main(String[] a) throws Exception {
+  var x = 5; String s = switch (x) { case 5 -> "five"; default -> "other"; };
+  Mac mac = Mac.getInstance("HmacSHA256"); mac.init(new SecretKeySpec("k".getBytes(), "HmacSHA256"));
+  System.out.println("OK " + s + " " + Base64.getUrlEncoder().withoutPadding().encodeToString(mac.doFinal("hi".getBytes())));
+  java.nio.file.Files.writeString(java.nio.file.Path.of("/files/out.txt"), "written " + s);
+  record P(int a) {} System.out.println(new P(3));
+}}`;
+  cheerpOSAddStringFile('/str/Main.java', src);
+  const t1 = performance.now();
+  const code = await cheerpjRunMain('com.sun.tools.javac.Main', '/files/', '/str/Main.java', '-d', '/files/');
+  log('javac exit ' + code + ' ' + Math.round(performance.now()-t1) + 'ms');
+  const t2 = performance.now();
+  const code2 = await cheerpjRunMain('Main', '/files/');
+  log('run exit ' + code2 + ' ' + Math.round(performance.now()-t2) + 'ms');
+  try { const b = await cjFileBlob('/files/out.txt'); log('file: ' + await b.text()); } catch (e) { log('blob err ' + e); }
+  return document.getElementById('log').textContent + '\n---console---\n' + document.getElementById('console').textContent;
+};
+</script></body></html>

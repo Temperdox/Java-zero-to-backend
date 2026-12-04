@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Results and certificate · Java: Zero to Backend</title>
+  <meta name="description" content="Your course results, statistics and certificate of completion.">
+  <meta name="theme-color" content="#1F3A41">
+  <script>
+    /* Apply saved accessibility settings before the first paint, so nothing flashes or moves first. */
+    (function () {
+      try {
+        var p = JSON.parse(localStorage.getItem('jzb-prefs') || '{}');
+        var c = document.documentElement.classList;
+        var mq = function (q) { return window.matchMedia && window.matchMedia(q).matches; };
+        if (p.noMotion === undefined ? mq('(prefers-reduced-motion: reduce)') : p.noMotion) c.add('no-motion');
+        if (p.hc === undefined ? mq('(prefers-contrast: more)') : p.hc) c.add('hc');
+        if (p.hideDeco) c.add('hide-deco');
+        if (p.largeText) c.add('large-text');
+        c.add('js');
+      } catch (e) { /* settings unavailable */ }
+    })();
+  </script>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/w3.css">
+  <link rel="stylesheet" href="css/site.css">
+  <!-- Icons are decorative, so Font Awesome loads without blocking the first paint. -->
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/fontawesome.min.css" integrity="sha384-m8DKa0MtZAZlyNgF18TSkQRYTPDY0sEELpwK2YijfYnVFH8kxiaO6hvopM168nue" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/solid.min.css" integrity="sha384-p/nJzgOJxEnSeUkMQ0nk5oPsUT5x8eOWi6pxU2ls9qcO9B78dCvZk0JSAOXWXUQN" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/fontawesome.min.css" integrity="sha384-m8DKa0MtZAZlyNgF18TSkQRYTPDY0sEELpwK2YijfYnVFH8kxiaO6hvopM168nue" crossorigin="anonymous" referrerpolicy="no-referrer"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/solid.min.css" integrity="sha384-p/nJzgOJxEnSeUkMQ0nk5oPsUT5x8eOWi6pxU2ls9qcO9B78dCvZk0JSAOXWXUQN" crossorigin="anonymous" referrerpolicy="no-referrer"></noscript>
+  <script type="module" src="js/page-results.js"></script>
+  <!-- Fetch the page script's imports in parallel instead of one after another. -->
+  <link rel="modulepreload" href="js/course.js">
+  <link rel="modulepreload" href="js/layout.js">
+  <link rel="modulepreload" href="js/store.js">
+  <link rel="modulepreload" href="js/certificate.js">
+</head>
+<body>
+  <header class="site-header"></header>
+  <main id="main" tabindex="-1">
+    <div class="narrow"><p class="status-line">Loading your results...</p></div>
+  </main>
+  <footer class="site-footer"></footer>
+  <noscript><div class="narrow"><p>This course runs Java inside your browser, which needs JavaScript. Please enable JavaScript to continue.</p></div></noscript>
+</body>
+</html>
