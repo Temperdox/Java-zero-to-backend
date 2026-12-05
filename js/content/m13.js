@@ -2,7 +2,7 @@ export default {
   id: 13,
   imageAlt: 'A theater stage with a finished living-room set in front, while behind the curtain two crew members turn a large gear and work a control desk.',
   intro: `<p>The capstone is where every module comes together. You will build the backend for TaskBoard, a small to-do app whose front end is already finished. It takes about 60 minutes. Afterward, you will have written a working, secured API in Java: user registration with salted password hashes, login with signed tokens, and task endpoints that only the owner can use. About twenty hidden tests in four groups grade your work.</p>`,
-  briefing: `<p>The briefing slides introduce TaskBoard and the project requirements. Review them before you start; the summary below the slides covers how the simulated front end calls your code, each endpoint, how scoring works, and which modules to revisit when a group fails.</p>`,
+  briefing: `<p>The briefing slides introduce TaskBoard and the project requirements. Review them before you start; the summary below the slides covers how the simulated front end calls your code, each endpoint, how scoring works, and which modules to revisit when a group fails. The slides were prepared with AI assistance and checked against the capstone's code and tests.</p>`,
   how: [
     'The TaskBoard front end on this page builds a <code>Request</code> for each click and calls <code>ApiHandler.handle(request)</code>. It then shows whatever <code>Response</code> you return.',
     'Your handler is created with a secret and a clock: <code>new ApiHandler(secret, clock)</code>. Read the time with <code>clock.getAsLong()</code>, in seconds, so the tests can move time forward to check token expiry.',

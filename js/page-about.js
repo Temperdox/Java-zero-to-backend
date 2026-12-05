@@ -39,7 +39,7 @@ if (location.pathname.endsWith('about.html')) {
       <li>The code editor is a standard text area. Tab inserts spaces; press Escape and then Tab, or Shift and Tab, to leave it.</li>
       <li>Colors come from the course palette, adjusted where needed so text reaches at least 4.5:1 contrast and controls at least 3:1. Controls are at least 44 by 44 pixels.</li>
       <li>Results, errors and test outcomes are announced to screen readers through live regions, and nothing relies on color alone.</li>
-      <li>The introduction video will include captions and a transcript.</li>
+      <li>The introduction video has closed captions, which are on by default, and a full transcript. The video shows no on-screen text, so the narration and captions carry all of its content.</li>
     </ul>
     <p>Known limitations: the TaskBoard preview and certificate preview are drawn for sighted users, with text alternatives provided; the PDF certificate is an image with a hidden text layer for names in Western European alphabets. If you meet a barrier, please report it through the course's GitHub issues page.</p>
   </section>

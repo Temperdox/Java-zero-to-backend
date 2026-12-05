@@ -1,0 +1,268 @@
+WEBVTT
+
+00:00.737 --> 00:03.540
+Welcome to Java Zero to Backend.
+
+00:03.941 --> 00:06.183
+This comprehensive online course takes
+
+00:06.183 --> 00:08.185
+you from your first line of Java to a
+
+00:08.185 --> 00:11.149
+complete, secure backend application in
+
+00:11.149 --> 00:13.591
+approximately 7 1/2 hours of guided
+
+00:13.591 --> 00:16.194
+lessons and hands-on practice. It is
+
+00:16.194 --> 00:18.477
+designed for newcomers to programming and
+
+00:18.477 --> 00:20.199
+experienced developers alike.
+
+00:21.555 --> 00:23.556
+Java runs the systems organizations
+
+00:23.556 --> 00:25.958
+depend on every day, from banking
+
+00:25.958 --> 00:28.520
+platforms and online stores to Android
+
+00:28.520 --> 00:30.441
+applications and large-scale web
+
+00:30.441 --> 00:33.083
+services. This course is built around
+
+00:33.083 --> 00:35.245
+that kind of work. If you are new to
+
+00:35.245 --> 00:37.327
+programming, you will build a strong
+
+00:37.327 --> 00:39.889
+foundation, one concept at a time.
+
+00:40.209 --> 00:42.130
+If you already write code, you will
+
+00:42.130 --> 00:44.212
+deepen your Java and gain practical
+
+00:44.212 --> 00:46.894
+experience with the APIs, security, and
+
+00:46.894 --> 00:48.935
+design patterns used by professional
+
+00:48.935 --> 00:49.516
+teams.
+
+00:50.305 --> 00:52.947
+The course is organized into 14 modules
+
+00:52.947 --> 00:54.988
+across three levels, followed by a
+
+00:54.988 --> 00:57.590
+capstone project. The beginner level,
+
+00:57.670 --> 01:00.312
+approximately 2 1/2 hours, covers the
+
+01:00.312 --> 01:02.954
+fundamentals. The intermediate level,
+
+01:03.034 --> 01:05.917
+approximately 2 1/4 hours, focuses
+
+01:05.917 --> 01:07.598
+on how professional programs are
+
+01:07.598 --> 01:10.320
+structured. The expert level, nearly
+
+01:10.320 --> 01:12.602
+two hours, prepares you to build and
+
+01:12.602 --> 01:15.544
+secure real services. The capstone
+
+01:15.544 --> 01:17.785
+then brings everything together in one
+
+01:17.785 --> 01:18.746
+final hour.
+
+01:19.334 --> 01:21.096
+At the beginner level, you will learn
+
+01:21.096 --> 01:23.899
+variables, conditional logic, loops,
+
+01:23.899 --> 01:26.462
+and methods, and use them to build a tip
+
+01:26.462 --> 01:29.386
+calculator and a number guessing game. At
+
+01:29.386 --> 01:31.508
+the intermediate level, you will design
+
+01:31.508 --> 01:33.991
+classes, work with collections, and
+
+01:33.991 --> 01:36.153
+handle errors as you build a bank account
+
+01:36.153 --> 01:37.915
+system and a contact book.
+
+01:38.815 --> 01:40.898
+At the expert level, you will apply the
+
+01:40.898 --> 01:43.303
+factory and builder patterns, build an
+
+01:43.303 --> 01:46.269
+API that responds to requests, and secure
+
+01:46.269 --> 01:48.673
+it with password hashing, encryption, and
+
+01:48.673 --> 01:50.036
+JSON Web Tokens.
+
+01:50.451 --> 01:52.933
+Every module is built around practice.
+
+01:53.253 --> 01:55.335
+Each lesson includes a code editor that
+
+01:55.335 --> 01:57.817
+runs Java directly in your browser with
+
+01:57.817 --> 02:00.419
+nothing to install. Select run to
+
+02:00.419 --> 02:02.461
+execute your code and see the output.
+
+02:02.781 --> 02:05.544
+Select check and hidden tests evaluate
+
+02:05.544 --> 02:07.185
+your solution, confirming each
+
+02:07.185 --> 02:09.427
+requirement you meet and offering a hint
+
+02:09.427 --> 02:11.869
+for any that remain. Errors and failed
+
+02:11.869 --> 02:13.911
+tests are treated as information that
+
+02:13.911 --> 02:15.032
+guides you forward.
+
+02:15.692 --> 02:17.974
+Each module also includes an illustrated
+
+02:17.974 --> 02:20.257
+lesson and closes with a short quiz of
+
+02:20.257 --> 02:22.740
+three to five questions. Every answer
+
+02:22.740 --> 02:24.582
+comes with an explanation, so you
+
+02:24.582 --> 02:26.785
+understand the reasoning, not only the
+
+02:26.785 --> 02:29.268
+result. Your progress is saved in your
+
+02:29.268 --> 02:31.470
+browser as you work, so you can return at
+
+02:31.470 --> 02:33.713
+any time and continue where you left off.
+
+02:34.586 --> 02:36.508
+The course concludes with the capstone
+
+02:36.508 --> 02:39.392
+project, TaskBoard. TaskBoard
+
+02:39.392 --> 02:41.474
+is a task management application with a
+
+02:41.474 --> 02:44.277
+complete front end. Your assignment is to
+
+02:44.277 --> 02:46.680
+build the back end that powers it. A
+
+02:46.680 --> 02:48.642
+briefing presentation explains the
+
+02:48.642 --> 02:50.444
+application, the endpoints you will
+
+02:50.444 --> 02:53.087
+implement, and how your work isevaluated.
+
+02:53.674 --> 02:55.756
+You will handle registration, secure
+
+02:55.756 --> 02:58.479
+login, and task management using skills
+
+02:58.479 --> 03:01.081
+from every previous module. When you
+
+03:01.081 --> 03:03.844
+submit, about 20 hidden tests assess your
+
+03:03.844 --> 03:06.327
+backend in four areas: correct
+
+03:06.327 --> 03:09.209
+behavior, invalid input, security,
+
+03:09.289 --> 03:12.092
+and edge cases. You receive a score for
+
+03:12.092 --> 03:14.294
+each area, with hints for anything that
+
+03:14.294 --> 03:15.135
+needs attention.
+
+03:16.670 --> 03:18.592
+By the end of this course, you will have
+
+03:18.592 --> 03:21.396
+designed, written, and tested a secure
+
+03:21.396 --> 03:23.840
+backend application, and you will
+
+03:23.840 --> 03:26.523
+understand the Java behind every line of
+
+03:26.523 --> 03:28.967
+it. Your first exercise is ready in the
+
+03:28.967 --> 03:31.370
+next lesson. I look forward to building
+
+03:31.370 --> 03:31.731
+with you.

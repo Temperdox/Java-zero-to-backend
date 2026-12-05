@@ -48,7 +48,7 @@ Two pieces of media are still in production, so the site shows labeled placehold
 
 ```js
 media: {
-  introVideo: 'media/meet-java.mp4',          // Module 0 "Meet Java" video
+  introVideo: 'media/meet-java.mp4',          // Module 0 course introduction video
   introCaptions: 'media/meet-java.en.vtt',     // WebVTT captions (required for WCAG 1.2.2)
   introTranscript: 'media/meet-java-transcript.html',
   capstoneDeck: 'media/capstone-briefing.pdf', // optional full deck, linked under the slides

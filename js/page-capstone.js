@@ -400,6 +400,7 @@ function slidesHtml(slides) {
     <p class="ai-label" id="slide-label" aria-live="polite">Slide 1 of ${slides.length}: ${esc(slides[0].title || '')}</p>
     ${slides.map((sl, i) => `<figure class="slide" data-i="${i}" ${i ? 'hidden' : ''}>
       <img src="${esc(sl.src)}" alt="Slide ${i + 1}: ${esc(sl.title || '')}" loading="${i ? 'lazy' : 'eager'}" decoding="async">
+      <p class="ai-label"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>Slides are AI-generated.</p>
       ${sl.text ? `<details class="deeper"><summary>Slide text</summary><p>${esc(sl.text)}</p></details>` : ''}
     </figure>`).join('')}
     ${slides.length > 1 ? `<div class="btn-row" role="group" aria-label="Slide controls">

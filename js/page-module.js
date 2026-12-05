@@ -199,18 +199,18 @@ function introVideo() {
   const m = COURSE.media;
   if (!m.introVideo) {
     return `<section class="reveal" aria-labelledby="video-h" id="intro-video">
-      <h2 id="video-h"><i class="fa-solid fa-video" aria-hidden="true"></i> Watch first: Meet Java</h2>
-      <div class="video-frame" role="img" aria-label="Placeholder for the Meet Java introduction video">
+      <h2 id="video-h"><i class="fa-solid fa-video" aria-hidden="true"></i> Watch first: Course Introduction</h2>
+      <div class="video-frame" role="img" aria-label="Placeholder for the course introduction video">
         <div><i class="fa-solid fa-circle-play placeholder-icon" aria-hidden="true"></i>
-        <p><strong>The "Meet Java" introduction video is in production.</strong></p>
+        <p><strong>The course introduction video is in production.</strong></p>
         <p>In three to five minutes it will show what Java is, where it runs, and what you will build in this course. Until it is published, the lesson below covers the same ground.</p></div>
       </div>
     </section>`;
   }
   return `<section class="reveal" aria-labelledby="video-h" id="intro-video">
-    <h2 id="video-h"><i class="fa-solid fa-video" aria-hidden="true"></i> Watch first: Meet Java</h2>
+    <h2 id="video-h"><i class="fa-solid fa-video" aria-hidden="true"></i> Watch first: Course Introduction</h2>
     <div class="video-frame has-video">
-      <video controls preload="metadata" playsinline>
+      <video controls preload="metadata" playsinline${m.introPoster ? ` poster="${esc(m.introPoster)}"` : ''} aria-label="Course introduction video">
         <source src="${esc(m.introVideo)}" type="video/mp4">
         ${m.introCaptions ? `<track kind="captions" src="${esc(m.introCaptions)}" srclang="en" label="English" default>` : ''}
         Your browser cannot play this video. ${m.introTranscript ? `<a href="${esc(m.introTranscript)}">Read the transcript</a>.` : ''}

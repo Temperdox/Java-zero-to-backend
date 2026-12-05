@@ -501,7 +501,9 @@ html.hc .editor, html.hc .editor .gutter { background: #000; }
 .editor .gutter {
   padding: 14px 10px 14px 12px; text-align: right; color: var(--ij-gutter); user-select: none; font-family: var(--mono);
   font-size: 0.92rem; line-height: 1.55; white-space: pre; background: var(--ij-bg); border-right: 1px solid #393B40; overflow: hidden;
+  border-bottom-left-radius: calc(var(--radius) - 2px); /* stays inside the editor's rounded corner */
 }
+.editor .code-wrap, .editor .code-wrap .code-hl, .editor textarea.code-input { border-bottom-right-radius: calc(var(--radius) - 2px); }
 /* The textarea's own text is transparent; the colored copy (.code-hl) shows through, so the caret,
    selection, undo and screen readers all still work on a plain textarea. */
 .code-wrap { position: relative; min-width: 0; }
@@ -520,7 +522,9 @@ textarea.code-input::selection { background: rgba(33, 66, 131, 0.85); color: tra
 html.hc .code-hl { display: none; }
 html.hc textarea.code-input { color: #FFFFFF; }
 textarea.code-input:focus-visible { outline: none !important; }
-.editor:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.editor { transition: border-color 150ms ease; }
+.editor:focus-within { outline: none; border-color: var(--focus); }  /* focus shows as the editor's own border changing color */
+html.no-motion .editor { transition: none; }
 /* IntelliJ IDEA default dark theme (New UI). The comment gray is lightened from #7A7E85 to pass WCAG AA (5.15:1). */
 :root {
   --ij-bg: #1E1F22; --ij-text: #BCBEC4; --ij-gutter: #8B8F96;
@@ -697,6 +701,7 @@ html.no-motion .module-card:hover .card-media img { transform: none !important; 
 .slide { margin: 0; }
 .slide img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #0F1F23; border-radius: var(--radius-lg); border: 2px solid var(--teal-line); display: block; }
 .slides .ai-label { margin: 0 0 8px; }
+.slides .slide .ai-label { margin: 6px 4px 8px; }  /* the AI tag under each slide, spaced like the tag under images and the video */
 
 /* ---------- Code exercises: their own color, so they stand apart from lesson text ---------- */
 .panel.exercise {
