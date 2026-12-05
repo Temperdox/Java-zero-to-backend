@@ -6,6 +6,7 @@ import { COURSE, pad } from './course.js';
 import { esc, announce } from './layout.js';
 import { highlightJava } from './highlight.js';
 import { attachAutocomplete } from './autocomplete.js';
+import { confirmDialog } from './confirm.js';
 
 const draftKey = (m, t, f) => `jzb-code-m${m}-${t}-${f}`;
 
@@ -31,7 +32,7 @@ export function createEditor(container, files, { label, onChange }) {
   container.innerHTML = `
     <div class="file-tabs" role="tablist" aria-label="Files for ${esc(label)}">
       ${files.map((f, i) => `<button type="button" role="tab" id="tab-${uid}-${i}" aria-controls="pane-${uid}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">
-        <i class="fa-solid ${f.readOnly ? 'fa-lock' : 'fa-code'}" aria-hidden="true"></i> ${esc(f.name)}${f.readOnly ? ' <span class="sr-only">(read only, provided)</span>' : ''}</button>`).join('')}
+        ${f.readOnly ? '<i class="fa-solid fa-lock" aria-hidden="true"></i>' : '<img class="logo-icon" src="img/favicon.svg" alt="" aria-hidden="true">'} ${esc(f.name)}${f.readOnly ? ' <span class="sr-only">(read only, provided)</span>' : ''}</button>`).join('')}
     </div>
     <div class="editor" id="pane-${uid}" role="tabpanel" aria-labelledby="tab-${uid}-0">
       <div class="gutter" aria-hidden="true"></div>
@@ -40,6 +41,13 @@ export function createEditor(container, files, { label, onChange }) {
         <textarea class="code-input" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"
           aria-describedby="help-${uid}"></textarea>
       </div>
+      <div class="lock-layer" hidden><div class="lock-modal" role="group" aria-labelledby="lock-h-${uid}">
+        <span class="lock-modal-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+        <p class="lock-modal-title" id="lock-h-${uid}"></p>
+        <p class="lock-modal-text"></p>
+        <button type="button" class="btn btn-primary btn-small lock-view"><i class="fa-solid fa-eye" aria-hidden="true"></i> View code</button>
+      </div></div>
+      <button type="button" class="lock-badge" hidden><i class="fa-solid fa-lock" aria-hidden="true"></i> This tab is locked</button>
     </div>
     <p class="editor-help" id="help-${uid}">Tab inserts four spaces, and Backspace in the indentation removes four. Brackets close themselves. Suggestions appear as you type: use the arrow keys, then Enter or Tab to insert one, or press Control and Space to ask for them. To leave the editor with the keyboard, press Escape and then Tab, or use Shift and Tab.</p>`;
   const tabs = [...container.querySelectorAll('[role="tab"]')];
@@ -54,6 +62,52 @@ export function createEditor(container, files, { label, onChange }) {
   const fit = () => { ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight + 2}px`; };
   const paint = () => { hlCode.innerHTML = highlightJava(ta.value) + '\n'; fit(); syncScroll(); };
   let escaped = false;
+
+  // Locked (provided) files: the first time one is opened, the code is blurred behind a short explanation.
+  // "View code" clears the blur and leaves a "This tab is locked" button that brings the explanation back.
+  const codeWrap = container.querySelector('.code-wrap');
+  const lockLayer = container.querySelector('.lock-layer');
+  const lockModal = container.querySelector('.lock-modal');
+  const lockBadge = container.querySelector('.lock-badge');
+  const seenLocked = new Set();
+  // The card is position: sticky inside a layer that covers the editor, so the browser keeps it centered in the
+  // window while scrolling (no script runs on scroll, so it never lags or jumps) and stops it at the editor's edges.
+  // Only its sticky offset is measured, when it opens and when the window is resized.
+  // An editor no taller than the window just centers the card in itself, with no sticky behavior.
+  const placeModal = () => {
+    if (lockLayer.hidden) return;
+    lockLayer.classList.toggle('is-centered', pane.offsetHeight <= window.innerHeight);
+    const header = document.querySelector('.site-header');
+    const headerH = header ? header.offsetHeight : 0;
+    const top = Math.max(headerH + 16, (window.innerHeight + headerH - lockModal.offsetHeight) / 2);
+    lockModal.style.setProperty('--lock-top', `${Math.round(top)}px`);
+  };
+  const setLock = (state) => { // 'none', 'modal' or 'badge'
+    const wasOpen = !lockLayer.hidden;
+    pane.classList.toggle('is-blurred', state === 'modal');
+    gutter.inert = state === 'modal';
+    codeWrap.inert = state === 'modal';
+    lockLayer.hidden = state !== 'modal';
+    lockBadge.hidden = state !== 'badge';
+    if (state === 'modal') {
+      const name = files[active].name;
+      lockModal.querySelector('.lock-modal-title').textContent = `${name} is locked`;
+      lockModal.querySelector('.lock-modal-text').textContent = `${name} is provided for you. Your code works with it, but it is not part of the exercise, so it is read-only: changes here would not be used when your code is checked. Read it to see the methods and fields you can use.`;
+      placeModal();
+      if (!wasOpen) window.addEventListener('resize', placeModal);
+    } else if (wasOpen) {
+      window.removeEventListener('resize', placeModal);
+    }
+  };
+  lockModal.querySelector('.lock-view').addEventListener('click', () => {
+    seenLocked.add(active);
+    setLock('badge');
+    ta.focus();
+  });
+  lockBadge.addEventListener('click', () => {
+    setLock('modal');
+    lockModal.querySelector('.lock-view').focus();
+  });
 
   const syncGutter = () => {
     const lines = ta.value.split('\n').length;
@@ -72,6 +126,7 @@ export function createEditor(container, files, { label, onChange }) {
     ta.scrollTop = 0;
     if (typeof ac !== 'undefined') ac.close();
     syncGutter();
+    setLock(!files[i].readOnly ? 'none' : seenLocked.has(i) ? 'badge' : 'modal');
   };
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => show(i));
@@ -212,14 +267,13 @@ export async function renderExercise(container, { moduleId, task, onPassed, just
 
   container.className = `panel exercise reveal${t.passed ? ' is-passed' : ''}`;
   container.innerHTML = `
-    <p class="exercise-tag"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i> Code exercise</p>
-    <h2 id="h-${uid}">${esc(task.title)} ${required ? '<span class="badge badge-redo"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Redo required</span>' : ''}</h2>
+    <h2 id="h-${uid}"><img class="logo-icon" src="img/favicon.svg" alt="" aria-hidden="true"> ${esc(task.title)} ${required ? '<span class="badge badge-redo"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Redo required</span>' : ''}</h2>
     <div class="brief">${task.brief}</div>
     <div class="editor-stage"><div class="editor-host"></div></div>
     <div class="btn-row">
-      <button type="button" class="btn btn-ghost" data-act="run"><i class="fa-solid fa-play" aria-hidden="true"></i> Run</button>
+      <button type="button" class="btn btn-run" data-act="run"><i class="fa-solid fa-play" aria-hidden="true"></i> Run</button>
       <button type="button" class="btn btn-primary" data-act="check"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Check</button>
-      <button type="button" class="btn btn-ghost btn-small" data-act="reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reset code</button>
+      <button type="button" class="btn btn-danger btn-small" data-act="reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reset code</button>
     </div>
     <p class="status-line" role="status" aria-live="polite"></p>
     <h3 class="sr-only" id="out-${uid}">Program output</h3>
@@ -263,7 +317,7 @@ export async function renderExercise(container, { moduleId, task, onPassed, just
       <p class="pass-score">Exercise score: ${taskScore(t)} out of 100.</p>
       <div class="btn-row">
         ${onNext ? `<button type="button" class="btn btn-primary" data-act="next">${esc(nextLabel)} <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>` : ''}
-        <button type="button" class="btn btn-ghost" data-act="view"><i class="fa-solid fa-code" aria-hidden="true"></i> Back to my code</button>
+        <button type="button" class="btn btn-ghost" data-act="view"><img class="logo-icon" src="img/favicon.svg" alt="" aria-hidden="true"> Back to my code</button>
       </div>`;
     stage.append(overlay);
     const close = () => { overlay.remove(); editor.focus(); };
@@ -397,8 +451,8 @@ export async function renderExercise(container, { moduleId, task, onPassed, just
     }
   });
 
-  container.querySelector('[data-act="reset"]').addEventListener('click', () => {
-    if (!window.confirm('Replace your code with the original starter code? Your changes to the editable files will be lost.')) return;
+  container.querySelector('[data-act="reset"]').addEventListener('click', async (e) => {
+    if (!await confirmDialog({ opener: e.currentTarget, title: 'Reset your code?', message: 'This replaces your code with the original starter code. Your changes to the editable files will be lost.', confirmLabel: 'Reset code', icon: 'rotate-left', danger: true })) return;
     editor.files.forEach((f) => {
       if (f.readOnly) return;
       f.code = f.starter;

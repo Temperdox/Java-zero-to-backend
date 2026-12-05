@@ -2,6 +2,7 @@
 import { COURSE, TOTAL_MINUTES } from './course.js';
 import { initLayout, formatMinutes } from './layout.js';
 import { resetAll } from './store.js';
+import { confirmDialog } from './confirm.js';
 
 initLayout();
 const main = document.getElementById('main');
@@ -63,8 +64,8 @@ if (location.pathname.endsWith('about.html')) {
   </section>
   </div>`;
 
-  main.querySelector('#reset-progress').addEventListener('click', () => {
-    if (!window.confirm('Reset all course progress, scores, saved code and your certificate in this browser? This cannot be undone.')) return;
+  main.querySelector('#reset-progress').addEventListener('click', async (e) => {
+    if (!await confirmDialog({ opener: e.currentTarget, title: 'Reset all progress?', message: 'This clears all course progress, scores, saved code and your certificate in this browser. It cannot be undone.', confirmLabel: 'Reset everything', icon: 'triangle-exclamation', danger: true })) return;
     Object.keys(localStorage).filter((k) => k.startsWith('jzb-') && k !== 'jzb-prefs').forEach((k) => localStorage.removeItem(k));
     resetAll();
     main.querySelector('#reset-status').textContent = 'All progress has been reset. The course map now starts from Module 0.';

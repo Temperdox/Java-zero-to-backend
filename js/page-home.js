@@ -77,10 +77,10 @@ main.innerHTML = `
   <section class="reveal" aria-labelledby="how-h">
     <h2 id="how-h">How each module works</h2>
     <div class="w3-row-padding" style="margin:0 -8px">
-      <div class="w3-col m6 l3"><div class="card panel-tight"><h3><i class="fa-solid fa-book-open" aria-hidden="true"></i> Learn</h3><p>A short lesson explains why each idea exists before showing how to write it, with optional "Going deeper" notes.</p></div></div>
-      <div class="w3-col m6 l3"><div class="card panel-tight"><h3><i class="fa-solid fa-code" aria-hidden="true"></i> Build</h3><p>Write Java in the editor. Run shows your output; Check runs hidden tests and explains anything that needs attention.</p></div></div>
-      <div class="w3-col m6 l3"><div class="card panel-tight"><h3><i class="fa-solid fa-list-check" aria-hidden="true"></i> Confirm</h3><p>A short quiz closes each module, with an explanation for every answer. The next module then unlocks.</p></div></div>
-      <div class="w3-col m6 l3"><div class="card panel-tight"><h3><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Prove</h3><p>The capstone brings it together: you build the TaskBoard backend and about twenty hidden tests grade it.</p></div></div>
+      <div class="w3-col m6 l3"><div class="card panel-tight"><h3><span class="icon-tile" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span> Learn</h3><p>A short lesson explains why each idea exists before showing how to write it, with optional "Going deeper" notes.</p></div></div>
+      <div class="w3-col m6 l3"><div class="card panel-tight"><h3><img class="logo-icon" src="img/favicon.svg" alt="" aria-hidden="true"> Build</h3><p>Write Java in the editor. Run shows your output; Check runs hidden tests and explains anything that needs attention.</p></div></div>
+      <div class="w3-col m6 l3"><div class="card panel-tight"><h3><span class="icon-tile" aria-hidden="true"><i class="fa-solid fa-list-check"></i></span> Confirm</h3><p>A short quiz closes each module, with an explanation for every answer. The next module then unlocks.</p></div></div>
+      <div class="w3-col m6 l3"><div class="card panel-tight"><h3><span class="icon-tile" aria-hidden="true"><i class="fa-solid fa-flag-checkered"></i></span> Prove</h3><p>The capstone brings it together: you build the TaskBoard backend and about twenty hidden tests grade it.</p></div></div>
     </div>
   </section>
 
@@ -93,7 +93,7 @@ main.innerHTML = `
       <li>A final grade of ${COURSE.passMark} percent or more earns a certificate of completion with your name, which you can download as a PDF. Below ${COURSE.passMark} percent, you redo only the items that were challenging, then your grade is recalculated.</li>
     </ul>
     <h3>Your progress</h3>
-    <div class="progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
+    <div class="progress-goal${pct >= 100 ? ' is-done' : ''}"><div class="progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div><span class="goal-flag" aria-hidden="true"><i class="fa-solid fa-flag-checkered"></i></span></div>
     <p>${done} of ${MODULES.length} modules complete.</p>
   </section>
 

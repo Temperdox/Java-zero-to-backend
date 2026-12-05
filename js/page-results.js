@@ -3,6 +3,40 @@ import { COURSE, MODULES, moduleUrl, loadContent } from './course.js';
 import { initLayout, esc, formatDuration, announce } from './layout.js';
 import { getState, save, gradeReport, readyToGrade, finishAttempt, isRequirementDone, nextStep, completedCount, lastResult } from './store.js';
 import { drawCertificate, downloadPdf, verificationCode, newCertificateId } from './certificate.js';
+import { attachDatePicker } from './datepicker.js';
+
+/** The verify form's fields. Each check returns a message saying exactly what is wrong, or '' when the value is fine. */
+const VERIFY_FIELDS = [
+  { id: 'v-name', label: 'Name', example: 'e.g. Ada Lovelace', check: (s) => (s ? '' : 'Name is empty. Type the name exactly as it is printed on the certificate.') },
+  { id: 'v-grade', label: 'Final grade (percent)', example: 'e.g. 83', numeric: true, check: (s) => {
+    if (!s) return 'Final grade is empty. Type the percentage printed on the certificate, for example 83.';
+    const t = s.replace(/\s*%$/, '');
+    if (!/^\d+$/.test(t)) return `Final grade "${s}" is not a whole number. Type digits only, for example 83.`;
+    const n = Number(t);
+    if (n > 100) return `Final grade ${n} is above 100. Grades run from 0 to 100.`;
+    if (n < 70) return `Final grade ${n} is below 70. Certificates are only issued at 70 percent or higher, so check the number again.`;
+    return '';
+  } },
+  { id: 'v-date', label: 'Issue date (YYYY-MM-DD)', example: 'e.g. 2026-12-04', check: (s) => {
+    if (!s) return 'Issue date is empty. Type the date printed on the certificate as YYYY-MM-DD, for example 2026-12-04.';
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return `Issue date "${s}" is not in the YYYY-MM-DD format. Use four digits for the year and two each for the month and day, separated by hyphens, for example 2026-12-04.`;
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return `Issue date "${s}" is not a real calendar date. Check the month (01 to 12) and the day.`;
+    if (d.getTime() > Date.now()) return `Issue date ${s} is in the future. A certificate can only carry a date that has already passed.`;
+    return '';
+  } },
+  { id: 'v-id', label: 'Certificate ID', example: 'e.g. 3FA91C07', check: (s) => {
+    if (!s) return 'Certificate ID is empty. Type the 8-character ID printed on the certificate, for example 3FA91C07.';
+    if (!/^[0-9a-f]{8}$/i.test(s)) return `Certificate ID "${s}" should be exactly 8 characters using only the digits 0 to 9 and the letters A to F. It has ${s.length} character${s.length === 1 ? '' : 's'}${/[^0-9a-f]/i.test(s) ? ', including characters outside that set' : ''}.`;
+    return '';
+  } },
+  { id: 'v-code', label: 'Verification code', example: 'e.g. 1A2B-3C4D-5E6F', check: (s) => {
+    if (!s) return 'Verification code is empty. Type the code printed on the certificate, for example 1A2B-3C4D-5E6F.';
+    if (!/^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/i.test(s)) return `Verification code "${s}" is not in the right format. It is three groups of 4 characters (digits 0 to 9 and letters A to F) separated by hyphens, for example 1A2B-3C4D-5E6F.`;
+    return '';
+  } },
+];
 
 initLayout();
 const main = document.getElementById('main');
@@ -39,7 +73,7 @@ function renderInProgress() {
     <div class="panel">
       <p>Your final grade, statistics and certificate appear here when you finish every module and the capstone.</p>
       <p><strong>${done} of ${MODULES.length}</strong> complete.</p>
-      <div class="progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="${MODULES.length}" aria-valuenow="${done}"><span style="width:${Math.round((done / MODULES.length) * 100)}%"></span></div>
+      <div class="progress-goal${done >= MODULES.length ? ' is-done' : ''}"><div class="progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="${MODULES.length}" aria-valuenow="${done}"><span style="width:${Math.round((done / MODULES.length) * 100)}%"></span></div><span class="goal-flag" aria-hidden="true"><i class="fa-solid fa-flag-checkered"></i></span></div>
       ${next !== null ? `<div class="btn-row"><a class="btn btn-primary" href="${moduleUrl(next)}">Continue with ${next === 13 ? 'the capstone' : 'Module ' + next} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>` : ''}
     </div>
     ${statsHtml(gradeReport(), false)}
@@ -209,27 +243,55 @@ function verifyHtml() {
     <h2 id="ver-h"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Verify a certificate</h2>
     <p>Enter the details printed on a certificate. The page recomputes the verification code from them, so a changed name, grade or date will not match.</p>
     <form id="verify" class="field w3-row-padding" style="margin:0 -8px" novalidate>
-      <div class="w3-col m6"><label for="v-name">Name</label><input type="text" id="v-name" autocomplete="off"></div>
-      <div class="w3-col m6"><label for="v-grade">Final grade (percent)</label><input type="text" id="v-grade" inputmode="numeric" autocomplete="off"></div>
-      <div class="w3-col m6"><label for="v-date">Issue date (YYYY-MM-DD)</label><input type="text" id="v-date" autocomplete="off"></div>
-      <div class="w3-col m6"><label for="v-id">Certificate ID</label><input type="text" id="v-id" autocomplete="off"></div>
-      <div class="w3-col m6"><label for="v-code">Verification code</label><input type="text" id="v-code" autocomplete="off"></div>
-      <div class="w3-col m12"><div class="btn-row"><button class="btn btn-ghost" type="submit">Verify</button></div><p role="status" aria-live="polite" id="v-out"></p></div>
+      <p class="w3-col m12 req-note">Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
+      ${VERIFY_FIELDS.map((fd) => `<div class="w3-col m6"><label for="${fd.id}">${fd.label}<span class="req" aria-hidden="true">*</span></label>${fieldInput(fd)}</div>`).join('')}
+      <div class="w3-col m12"><div class="btn-row"><button class="btn btn-primary btn-verify" type="submit" aria-disabled="true">Verify</button></div><div role="status" aria-live="polite" id="v-out"></div></div>
     </form>
     <p class="hint-cost">This check happens entirely in your browser. It confirms that the details are consistent with the code; a course without a server cannot prove who earned a certificate.</p>
   </section>`;
 }
 
+/** A verify field's input; the issue date also gets a calendar button that opens the site's date picker. */
+function fieldInput(fd) {
+  const input = `<input type="text" id="${fd.id}" autocomplete="off" aria-required="true" placeholder="${esc(fd.example)}"${fd.numeric ? ' inputmode="numeric"' : ''}>`;
+  if (fd.id !== 'v-date') return input;
+  return `<div class="date-field">${input}
+    <button type="button" class="date-btn" id="v-date-btn" aria-label="Choose the issue date from a calendar"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></button></div>`;
+}
+
 function wireVerify() {
   const f = main.querySelector('#verify');
   if (!f) return;
+  const btn = f.querySelector('.btn-verify');
+  const out = f.querySelector('#v-out');
+  const input = (fd) => f.querySelector(`#${fd.id}`);
+  const v = (fd) => input(fd).value.trim();
+  const mark = (fd, bad) => { if (bad) input(fd).setAttribute('aria-invalid', 'true'); else input(fd).removeAttribute('aria-invalid'); };
+  // The button looks unavailable until every field has something in it; pressing it early still lists what is missing.
+  const sync = () => btn.setAttribute('aria-disabled', String(!VERIFY_FIELDS.every((fd) => v(fd))));
+  f.addEventListener('input', (e) => {
+    sync();
+    const fd = VERIFY_FIELDS.find((x) => x.id === e.target.id);
+    if (fd && input(fd).getAttribute('aria-invalid') === 'true' && !fd.check(v(fd))) mark(fd, false); // clear the outline once fixed
+  });
+  sync();
+  attachDatePicker(f.querySelector('#v-date'), f.querySelector('#v-date-btn'));
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const v = (id) => f.querySelector(id).value.trim();
-    const code = await verificationCode({ name: v('#v-name').replace(/\s+/g, ' '), grade: Number(v('#v-grade')), date: v('#v-date'), id: v('#v-id').toUpperCase() });
-    const ok = code === v('#v-code').toUpperCase();
-    f.querySelector('#v-out').innerHTML = ok
-      ? '<i class="fa-solid fa-circle-check" aria-hidden="true"></i> The details match the verification code.'
-      : '<i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> The details do not match the verification code. Check each field for typing differences.';
+    const problems = VERIFY_FIELDS.map((fd) => ({ fd, msg: fd.check(v(fd)) }));
+    problems.forEach(({ fd, msg }) => mark(fd, msg));
+    const bad = problems.filter((p) => p.msg);
+    if (bad.length) {
+      out.innerHTML = `<p><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> ${bad.length === 1 ? 'One field needs' : `${bad.length} fields need`} attention before the certificate can be checked:</p>
+        <ul>${bad.map((p) => `<li>${esc(p.msg)}</li>`).join('')}</ul>`;
+      input(bad[0].fd).focus();
+      return;
+    }
+    const byId = (id) => v(VERIFY_FIELDS.find((x) => x.id === id));
+    const code = await verificationCode({ name: byId('v-name').replace(/\s+/g, ' '), grade: Number(byId('v-grade').replace(/\s*%$/, '')), date: byId('v-date'), id: byId('v-id').toUpperCase() });
+    const ok = code === byId('v-code').toUpperCase();
+    out.innerHTML = ok
+      ? '<p><i class="fa-solid fa-circle-check" aria-hidden="true"></i> The details match the verification code. This certificate is consistent.</p>'
+      : '<p><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Every field is in the right format, but together they do not match the verification code, so at least one value differs from the certificate. Compare each field with what is printed: the name must match exactly, including capital letters, and the grade, date, ID and code must match character for character.</p>';
   });
 }

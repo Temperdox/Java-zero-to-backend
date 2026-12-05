@@ -53,3 +53,18 @@ export function highlightJava(code) {
   }
   return html + escHtml(code.slice(last));
 }
+
+/** Colors every inline code snippet (code outside a pre block) with the same IntelliJ token colors, now and as pages render. */
+export function colorInlineCode(root = document) {
+  const paint = (scope) => {
+    for (const el of scope.querySelectorAll('code:not([data-hl])')) {
+      if (el.closest('pre') || el.children.length) { el.dataset.hl = '0'; continue; }
+      el.innerHTML = highlightJava(el.textContent);
+      el.dataset.hl = '1';
+    }
+  };
+  paint(root);
+  new MutationObserver((records) => {
+    for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) paint(n.matches?.('code') ? n.parentNode : n);
+  }).observe(root.body || root, { childList: true, subtree: true });
+}

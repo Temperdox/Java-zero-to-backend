@@ -2,6 +2,7 @@
 // and the .dev-tools styles in site.css before the course goes live.
 // Shown on localhost automatically, or anywhere after visiting a page with ?dev=1 (?dev=0 hides it again).
 import { getState, mod, save, registerTasks } from './store.js';
+import { confirmDialog } from './confirm.js';
 
 const FLAG = 'jzb-dev';
 
@@ -112,8 +113,8 @@ function mountPanel({ title, resetNote, onReset, onPass, passLabel = 'Pass with 
     sessionStorage.setItem('jzb-dev-collapsed', now ? '0' : '1');
   });
 
-  box.querySelector('#dev-reset')?.addEventListener('click', () => {
-    if (!confirm(`Reset ${title}? This clears its progress and saved code.`)) return;
+  box.querySelector('#dev-reset')?.addEventListener('click', async (e) => {
+    if (!await confirmDialog({ opener: e.currentTarget, title: `Reset ${title}?`, message: 'This clears its progress and saved code.', confirmLabel: 'Reset', icon: 'rotate-left', danger: true })) return;
     onReset();
     save();
     location.reload();

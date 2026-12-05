@@ -1,6 +1,7 @@
 // Shared page chrome: header, hamburger drawer, accessibility settings, footer, and light motion.
 import { COURSE, MODULES, LEVELS, moduleUrl } from './course.js';
 import { getState, moduleStatus, completedCount } from './store.js';
+import { colorInlineCode } from './highlight.js';
 
 const PREFS_KEY = 'jzb-prefs';
 const PREF_DEFS = [
@@ -56,7 +57,7 @@ function drawerHtml() {
   const done = completedCount();
   let html = `<div class="drawer-progress">
       <p><strong>${done} of ${MODULES.length}</strong> modules complete</p>
-      <div class="progress" aria-hidden="true"><span style="width:${Math.round((done / MODULES.length) * 100)}%"></span></div>
+      <div class="progress-goal${done >= MODULES.length ? ' is-done' : ''}"><div class="progress" aria-hidden="true"><span style="width:${Math.round((done / MODULES.length) * 100)}%"></span></div><span class="goal-flag" aria-hidden="true"><i class="fa-solid fa-flag-checkered"></i></span></div>
     </div>
     <ul class="drawer-pages">
     <li><a href="index.html"${path === 'index.html' ? ' aria-current="page"' : ''}><i class="fa-solid fa-house" aria-hidden="true"></i> Home and course map</a></li>
@@ -136,6 +137,7 @@ function footerHtml() {
 }
 
 export function initLayout() {
+  colorInlineCode();
   document.documentElement.classList.add('js');
   // The page scrollbar's width, so full-width pieces (wide exercises) never cause sideways scrolling.
   const setSbw = () => document.documentElement.style.setProperty('--sbw', `${window.innerWidth - document.documentElement.clientWidth}px`);

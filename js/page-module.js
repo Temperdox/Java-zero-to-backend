@@ -52,7 +52,7 @@ async function render() {
     ${meta.image ? `<figure class="module-banner"><div class="parallax-layer" data-parallax="0.18">${pictureHtml(meta.image, content.imageAlt, '(min-width: 1000px) 960px, 100vw', 'eager')}</div></figure>
       <p class="ai-label"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>AI-generated illustration.</p>` : ''}
     <h1>Module ${id}: ${esc(meta.title)}</h1>
-    <p class="meta"><span class="badge">${esc(meta.level)}</span> <span class="badge"><i class="fa-solid fa-clock" aria-hidden="true"></i> About ${formatMinutes(meta.minutes)}</span> <span class="badge"><i class="fa-solid fa-code" aria-hidden="true"></i> ${esc(meta.build)}</span></p>
+    <p class="meta"><span class="badge">${esc(meta.level)}</span> <span class="badge"><i class="fa-solid fa-clock" aria-hidden="true"></i> About ${formatMinutes(meta.minutes)}</span> <span class="badge"><img class="logo-icon" src="img/favicon.svg" alt="" aria-hidden="true"> ${esc(meta.build)}</span></p>
     ${content.intro}
     <div class="panel panel-tight reveal"><h2 style="font-size:1.2rem;margin-top:0">By the end of this module you will be able to</h2><ul class="outcomes">${content.outcomes.map((o) => `<li>${o}</li>`).join('')}</ul></div>
     ${videoHtml}
@@ -78,7 +78,7 @@ async function render() {
     }
     const videoBlocked = id === 0 && !introWatched();
     gate.innerHTML = `<div class="panel step-gate"><p>${id === 0 ? 'When you have watched the video and read the lesson, the first exercise opens.' : 'When you have read the lesson, the exercises open.'}</p>
-      <button type="button" class="btn btn-primary" id="lesson-done"${videoBlocked ? ' aria-disabled="true" disabled' : ''}><i class="fa-solid fa-code" aria-hidden="true"></i> Start the exercise${content.tasks.length > 1 ? 's' : ''}</button>
+      <button type="button" class="btn btn-primary" id="lesson-done"${videoBlocked ? ' aria-disabled="true" disabled' : ''}><img class="logo-icon" src="img/favicon.svg" alt="" aria-hidden="true"> Start the exercise${content.tasks.length > 1 ? 's' : ''}</button>
       ${videoBlocked ? '<p class="hint-cost" id="video-wait">Watch the video to the end, or open its transcript, to continue.</p>' : ''}</div>`;
     const btn = document.getElementById('lesson-done');
     btn.addEventListener('click', () => {
@@ -230,7 +230,7 @@ function part(p) {
     return `<details class="deeper"><summary><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Going deeper</summary>${p.deeper}</details>`;
   }
   if (p.code) {
-    const label = p.file ? `<p class="hint-cost" style="margin-bottom:4px"><i class="fa-solid fa-code" aria-hidden="true"></i> ${esc(p.file)}</p>` : '';
+    const label = p.file ? `<p class="hint-cost" style="margin-bottom:4px"><img class="logo-icon" src="img/favicon.svg" alt="" aria-hidden="true"> ${esc(p.file)}</p>` : '';
     return `${label}<pre class="code-sample" tabindex="0" aria-label="Code example${p.file ? ': ' + esc(p.file) : ''}"><code>${highlightJava(p.code)}</code></pre>`;
   }
   return '';

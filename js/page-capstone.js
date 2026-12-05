@@ -3,6 +3,7 @@ import { COURSE, MODULES, loadContent, moduleUrl } from './course.js';
 import { initLayout, esc, pictureHtml, preloadPicture, formatMinutes, initReveal, announce } from './layout.js';
 import { getState, save, isUnlocked, nextStep, trackTime, capstoneScore, capstoneHintPenalty, bestSubmission, isRequired } from './store.js';
 import { createEditor } from './exercise.js';
+import { confirmDialog } from './confirm.js';
 import { mountCapstoneDevTools, mountCapstoneLockedDevTools } from './dev-tools.js'; // TEMPORARY: remove before launch
 import { compileAndRun, runCompiled, fetchSource, parseResults, writeFile, readFile, startJava, isJavaStarted, errorText } from './java-runner.js';
 
@@ -43,7 +44,7 @@ async function render() {
       <h2 id="brief-h"><i class="fa-solid fa-person-chalkboard" aria-hidden="true"></i> Step 1: the capstone briefing</h2>
       ${content.briefing}
       ${slidesHtml(COURSE.media.capstoneSlides || [])}
-      ${deck ? `<div class="btn-row"><a class="btn btn-ghost" href="${esc(deck)}" target="_blank" rel="noopener" id="open-deck"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Open the full briefing deck</a> <span class="hint-cost">Opens in a new tab.</span></div>` : ''}
+      ${deck ? `<div class="btn-row"><a class="btn btn-primary" href="${esc(deck)}" target="_blank" rel="noopener" id="open-deck"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Open the full briefing deck</a> <span class="hint-cost">Opens in a new tab.</span></div>` : ''}
       <h3>How TaskBoard calls your code</h3>
       <ul>${content.how.map((h) => `<li>${h}</li>`).join('')}</ul>
       <h3>Endpoints</h3>
@@ -65,8 +66,8 @@ async function render() {
 
   const gate = main.querySelector('#brief-gate');
   const renderGate = () => {
-    if (cap.briefingDone) { gate.innerHTML = '<p><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Briefing reviewed.</p>'; return; }
-    gate.innerHTML = `<div class="btn-row"><button type="button" class="btn btn-primary" id="brief-done"><i class="fa-solid fa-code" aria-hidden="true"></i> I have reviewed the briefing: open the workspace</button></div>`;
+    if (cap.briefingDone) { gate.innerHTML = '<p class="sr-only">Briefing reviewed. Code editor unlocked.</p>'; return; } // sighted users see the workspace open
+    gate.innerHTML = `<div class="btn-row"><button type="button" class="btn btn-primary" id="brief-done"><img class="logo-icon" src="img/favicon.svg" alt="" aria-hidden="true"> I have reviewed the briefing: open the workspace</button></div>`;
     gate.querySelector('#brief-done').addEventListener('click', () => {
       cap.briefingDone = true;
       save();
@@ -96,13 +97,13 @@ async function renderWorkspace(content, focus) {
 
   host.innerHTML = `
     <section class="panel exercise reveal in" aria-labelledby="ws-h">
-      <h2 id="ws-h"><i class="fa-solid fa-code" aria-hidden="true"></i> Step 2: write ApiHandler</h2>
+      <h2 id="ws-h"><img class="logo-icon" src="img/favicon.svg" alt="" aria-hidden="true"> Step 2: write ApiHandler</h2>
       <p>Fill in every <code>TODO</code> in <code>ApiHandler.java</code>. Your code is saved in this browser as you type.</p>
       <div class="editor-host"></div>
       <div class="btn-row">
-        <button type="button" class="btn btn-ghost" data-act="compile"><i class="fa-solid fa-play" aria-hidden="true"></i> Compile</button>
+        <button type="button" class="btn btn-run" data-act="compile"><i class="fa-solid fa-play" aria-hidden="true"></i> Compile</button>
         <button type="button" class="btn btn-ghost" data-act="practice"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Practice check (happy path, free)</button>
-        <button type="button" class="btn btn-ghost btn-small" data-act="reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reset code</button>
+        <button type="button" class="btn btn-danger btn-small" data-act="reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reset code</button>
       </div>
       <p class="status-line" role="status" aria-live="polite"></p>
       <pre class="console" tabindex="0" aria-label="Compiler and test output">Compile to check your code, then try it in the TaskBoard preview below.</pre>
@@ -127,7 +128,8 @@ async function renderWorkspace(content, focus) {
     <section class="panel reveal in" aria-labelledby="sub-h">
       <h2 id="sub-h"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Step 4: submit for grading</h2>
       <p id="sub-left"></p>
-      <div class="btn-row"><button type="button" class="btn btn-accent" data-act="submit"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Submit for grading</button></div>
+      <div class="btn-row"><button type="button" class="btn btn-accent" data-act="submit" aria-describedby="sub-gate"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Submit for grading</button></div>
+      <p class="hint-cost" id="sub-gate"></p>
       <div id="sub-results" aria-live="polite"></div>
       <div id="finish"></div>
     </section>`;
@@ -160,6 +162,7 @@ async function renderWorkspace(content, focus) {
       return null;
     }
     compiled = { code: current, outDir: r.outDir };
+    if (!cap.compiledOnce) { cap.compiledOnce = true; save(); renderSubmissions(); }
     out.textContent = 'Compiled successfully.';
     setStatus('<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Compiled. Try the preview, run the practice check, or submit.');
     return compiled;
@@ -170,8 +173,8 @@ async function renderWorkspace(content, focus) {
     try { compiled = null; await ensureCompiled(); } finally { busy(false); }
   });
 
-  host.querySelector('[data-act="reset"]').addEventListener('click', () => {
-    if (!window.confirm('Replace ApiHandler.java with the original starter code? Your changes will be lost.')) return;
+  host.querySelector('[data-act="reset"]').addEventListener('click', async (e) => {
+    if (!await confirmDialog({ opener: e.currentTarget, title: 'Reset ApiHandler.java?', message: 'This replaces ApiHandler.java with the original starter code. Your changes will be lost.', confirmLabel: 'Reset code', icon: 'rotate-left', danger: true })) return;
     editor.files[0].code = editor.files[0].starter;
     try { localStorage.removeItem(DRAFT); } catch (e) { /* ignore */ }
     editor.refresh();
@@ -215,6 +218,7 @@ async function renderWorkspace(content, focus) {
       if (groups) {
         cap.practiceRuns = (cap.practiceRuns || 0) + 1;
         save();
+        renderSubmissions();
         host.querySelector('#sub-results').innerHTML = `<h3>Practice check (not graded)</h3>${groupsHtml(groups)}`;
         setStatus(`<i class="fa-solid fa-circle-info" aria-hidden="true"></i> Practice check finished: ${groups[0].passed} of ${groups[0].total} happy-path tests passed.`);
       }
@@ -228,14 +232,17 @@ async function renderWorkspace(content, focus) {
     host.querySelector('#sub-left').innerHTML = n > 0
       ? `You have <strong>${n} of ${COURSE.capstoneSubmissions}</strong> graded submissions left. Your best submission counts, minus hint costs.`
       : 'You have used every graded submission. Your best one counts.';
-    host.querySelector('[data-act="submit"]').disabled = n <= 0;
+    // Grading opens once the code has been compiled or practice-checked at least once, so it cannot be used by accident.
+    const tried = cap.compiledOnce || (cap.practiceRuns || 0) > 0 || cap.submissions.length > 0;
+    host.querySelector('[data-act="submit"]').disabled = n <= 0 || !tried;
+    host.querySelector('#sub-gate').textContent = n > 0 && !tried ? 'Compile your code or run the practice check once to turn on grading.' : '';
     const best = bestSubmission();
     const fin = host.querySelector('#finish');
     if (best) {
       fin.innerHTML = `<div class="panel panel-tight" style="background:var(--surface-2)"><p>Best submission: <strong>${best.passed} of ${best.total} tests (${best.pct} percent)</strong>. Hint costs: ${capstoneHintPenalty(cap.hints.length)} points. Capstone score: <strong>${capstoneScore()} out of 100</strong>.</p>
         <div class="btn-row"><button type="button" class="btn btn-primary" id="finish-btn"><i class="fa-solid fa-award" aria-hidden="true"></i> Finish the capstone and see my results</button></div></div>`;
-      fin.querySelector('#finish-btn').addEventListener('click', () => {
-        if (n > 0 && best.pct < 100 && !window.confirm(`You still have ${n} graded submission${n === 1 ? '' : 's'} left. Finish now with a capstone score of ${capstoneScore()}?`)) return;
+      fin.querySelector('#finish-btn').addEventListener('click', async (e) => {
+        if (n > 0 && best.pct < 100 && !await confirmDialog({ opener: e.currentTarget, title: 'Finish the capstone now?', message: `You still have ${n} graded submission${n === 1 ? '' : 's'} left. Finishing now locks in a capstone score of ${capstoneScore()} out of 100.`, confirmLabel: 'Finish now', cancelLabel: 'Keep working', icon: 'award' })) return;
         cap.completedAt = new Date().toISOString();
         save();
         location.href = 'results.html';
@@ -244,9 +251,10 @@ async function renderWorkspace(content, focus) {
   }
   renderSubmissions();
 
-  host.querySelector('[data-act="submit"]').addEventListener('click', async () => {
+  host.querySelector('[data-act="submit"]').addEventListener('click', async (e) => {
     if (left() <= 0) return;
-    if (!window.confirm(`Submit for grading? This uses 1 of your ${left()} remaining graded submissions.`)) return;
+    const n = left();
+    if (!await confirmDialog({ opener: e.currentTarget, title: 'Submit for grading?', message: `This runs all ${content.groups.reduce((a, g) => a + Object.keys(g.tests).length, 0)} hidden tests and uses 1 of your ${n} remaining graded submission${n === 1 ? '' : 's'}. Your best submission counts.`, confirmLabel: 'Submit for grading', cancelLabel: 'Not yet', icon: 'flag-checkered' })) return;
     busy(true);
     try {
       const groups = await runTests(null);
@@ -396,17 +404,28 @@ function slidesHtml(slides) {
     return `<div class="video-frame" style="aspect-ratio:16/9" role="note"><div><i class="fa-solid fa-person-chalkboard placeholder-icon" aria-hidden="true"></i>
       <p><strong>Briefing slides will appear here.</strong> Until they are published, the summary below has everything you need.</p></div></div>`;
   }
+  // Screen readers get a button that opens every slide's text at once, so they need not step through the viewer.
+  // Both stay visually hidden; the button appears if a keyboard user tabs to it.
+  const transcript = slides.some((sl) => sl.text) ? `<button type="button" class="btn btn-primary btn-small sr-focusable" id="transcript-btn" aria-expanded="false" aria-controls="slides-transcript">Read the full transcript of all ${slides.length} slides</button>
+    <div id="slides-transcript" class="sr-only" tabindex="-1" role="region" aria-label="Transcript of the briefing slides" hidden>
+      ${slides.map((sl, i) => `<h3>Slide ${i + 1}: ${esc(sl.title || '')}</h3><p>${esc(sl.text || '')}</p>`).join('')}
+      <p>End of the transcript.</p>
+    </div>` : '';
   return `<div class="slides" data-count="${slides.length}">
+    ${transcript}
     <p class="ai-label" id="slide-label" aria-live="polite">Slide 1 of ${slides.length}: ${esc(slides[0].title || '')}</p>
-    ${slides.map((sl, i) => `<figure class="slide" data-i="${i}" ${i ? 'hidden' : ''}>
-      <img src="${esc(sl.src)}" alt="Slide ${i + 1}: ${esc(sl.title || '')}" loading="${i ? 'lazy' : 'eager'}" decoding="async">
-      <p class="ai-label"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>Slides are AI-generated.</p>
-      ${sl.text ? `<details class="deeper"><summary>Slide text</summary><p>${esc(sl.text)}</p></details>` : ''}
-    </figure>`).join('')}
-    ${slides.length > 1 ? `<div class="btn-row" role="group" aria-label="Slide controls">
-      <button type="button" class="btn btn-ghost btn-small" data-slide="-1" disabled><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous slide</button>
+    <div class="slide-stage">
+      ${slides.map((sl, i) => `<figure class="slide" data-i="${i}" ${i ? 'hidden' : ''}>
+        <img src="${esc(sl.src)}" alt="Slide ${i + 1}: ${esc(sl.title || '')}" loading="${i ? 'lazy' : 'eager'}" decoding="async">
+      </figure>`).join('')}
+      ${slides.length > 1 ? `<div class="slide-dots" role="group" aria-label="Go to a slide">${slides.map((sl, i) => `<button type="button" class="slide-dot" data-go="${i}" aria-label="Slide ${i + 1}: ${esc(sl.title || '')}" ${i ? '' : 'aria-current="true"'}><span></span></button>`).join('')}</div>` : ''}
+    </div>
+    <p class="ai-label slide-ai"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>Slides are AI-generated.</p>
+    ${slides.length > 1 ? `<div class="slide-nav" role="group" aria-label="Slide controls">
+      <button type="button" class="btn btn-primary btn-small" data-slide="-1" disabled><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous slide</button>
       <button type="button" class="btn btn-primary btn-small" data-slide="1">Next slide <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
     </div>` : ''}
+    ${slides.map((sl, i) => (sl.text ? `<details class="deeper slide-text" data-i="${i}" ${i ? 'hidden' : ''}><summary>Slide text</summary><p>${esc(sl.text)}</p></details>` : '')).join('')}
   </div>`;
 }
 
@@ -416,12 +435,50 @@ function wireSlides(root) {
   const slides = COURSE.media.capstoneSlides;
   const figs = [...box.querySelectorAll('.slide')];
   const label = box.querySelector('#slide-label');
+  const dots = [...box.querySelectorAll('.slide-dot')];
+  const tBtn = box.querySelector('#transcript-btn');
+  if (tBtn) {
+    const tBox = box.querySelector('#slides-transcript');
+    tBtn.addEventListener('click', () => {
+      const open = tBox.hidden;
+      tBox.hidden = !open;
+      tBtn.setAttribute('aria-expanded', String(open));
+      tBtn.textContent = open ? 'Hide the slide transcript' : `Read the full transcript of all ${figs.length} slides`;
+      if (open) tBox.focus();
+    });
+  }
   let at = 0;
-  box.querySelectorAll('[data-slide]').forEach((b) => b.addEventListener('click', () => {
-    at = Math.min(figs.length - 1, Math.max(0, at + Number(b.dataset.slide)));
-    figs.forEach((f, i) => { f.hidden = i !== at; });
+  // Slides load lazily but ahead of time: the two after the current slide and the one before it are fetched and
+  // decoded in the background, and a slide is only swapped in once its image is decoded, so nothing flickers.
+  const imgs = figs.map((f) => f.querySelector('img'));
+  const ready = (i) => {
+    const img = imgs[i];
+    if (!img) return Promise.resolve();
+    img.loading = 'eager';
+    return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+  };
+  const warm = () => [at + 1, at + 2, at - 1].filter((i) => i >= 0 && i < imgs.length).forEach(ready);
+  let shown = 0;
+  let token = 0;
+  const goTo = (n) => {
+    at = Math.min(figs.length - 1, Math.max(0, n));
+    const mine = ++token;
+    ready(at).then(() => {
+      if (mine !== token) return; // a later click won; it will swap in its own slide
+      figs[shown].hidden = true;
+      figs[at].hidden = false;
+      shown = at;
+      warm();
+    });
+    dots.forEach((d, i) => { if (i === at) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    box.querySelectorAll('.slide-text').forEach((t) => { t.hidden = Number(t.dataset.i) !== at; });
     label.textContent = `Slide ${at + 1} of ${figs.length}: ${slides[at].title || ''}`;
     box.querySelector('[data-slide="-1"]').disabled = at === 0;
     box.querySelector('[data-slide="1"]').disabled = at === figs.length - 1;
-  }));
+  };
+  box.querySelectorAll('[data-slide]').forEach((b) => b.addEventListener('click', () => goTo(at + Number(b.dataset.slide))));
+  dots.forEach((d) => d.addEventListener('click', () => goTo(Number(d.dataset.go))));
+  // Start warming the next slides once the page has settled.
+  const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 300));
+  idle(() => ready(0).then(warm));
 }

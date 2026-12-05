@@ -18,6 +18,7 @@
   --teal-line: #4C848D;     /* brief teal, decorative lines only */
   --success: #9ED69B;
   --error: #FFB4A8;
+  --required: #FF7A70;       /* required marks and invalid-field outlines: 4.22:1 on --surface */
   --border: #D2CDC9;        /* input borders: 6.80:1 on --surface */
   --focus: #F2C2A4;
   --radius: 14px;
@@ -48,6 +49,7 @@ html.hc {
   --teal-line: #FFFFFF;
   --success: #7CFC7C;
   --error: #FF8C8C;
+  --required: #FF8C8C;
   --border: #FFFFFF;
   --focus: #00E5FF;
   --shadow: none;
@@ -100,6 +102,8 @@ a:hover { text-decoration-thickness: 2px; }
 
 code, pre, kbd, textarea.code-input { font-family: var(--mono); }
 :not(pre) > code {
+  /* Inline code keeps the site's dark teal chip, with IntelliJ token colors (see highlight.js colorInlineCode).
+     The tokens below are lightened tints of the editor's colors so each passes 4.5:1 on this chip. */
   background: var(--surface-2);
   color: #F7E3D6;
   padding: 0.1em 0.4em;
@@ -122,6 +126,13 @@ i.fa-solid, i.fa-regular { display: inline-block; width: 1.25em; line-height: 1;
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+
+/* Visually hidden until focused, like the skip link: for controls meant for screen reader users. */
+.sr-focusable:not(:focus) {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; min-height: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.sr-focusable:focus { margin: 0 0 10px; }
 
 .skip-link {
   position: absolute; left: 12px; top: -100px; z-index: 1000;
@@ -177,13 +188,13 @@ body:has(> main > .narrow:only-child > .status-line:only-child) > .site-footer {
   position: relative; z-index: 2;
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 46px; min-width: 46px;
   padding: 0 16px 0 12px; flex: none; box-sizing: border-box;
-  border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.28); background: transparent; color: var(--text);
+  border-radius: 999px; border: 2px solid rgba(224, 138, 94, 0.7); background: transparent; color: #F8C49E;
   font: inherit; font-weight: 700; cursor: pointer;
   transform: translateX(0);
   transition: transform var(--menu-speed) var(--menu-ease), padding var(--menu-speed) var(--menu-ease), gap var(--menu-speed) var(--menu-ease),
     background-color var(--speed), border-color var(--speed), color var(--speed);
 }
-.burger:hover { background: rgba(255, 255, 255, 0.07); border-color: var(--border); }
+.burger:hover { background: rgba(224, 138, 94, 0.14); border-color: #E08A5E; }
 .burger[aria-expanded="true"] {
   transform: translateX(var(--burger-dx, 0px)); padding: 0 10px; gap: 0;
   background: var(--primary); border-color: var(--primary); color: var(--on-primary);
@@ -249,7 +260,7 @@ html.hc { --scroll-thumb: #FFFFFF; --scroll-track: #000000; }
   color: var(--text); text-decoration: none; font-weight: 600;
 }
 .drawer-pages a i { width: 20px; text-align: center; color: var(--link); }
-.drawer-pages a:hover { background: var(--surface); }
+.drawer-pages a:hover { background: var(--teal); color: #FFFFFF; }  /* clearly brighter than the drawer; white text 5.61:1 */
 /* Current page: a soft left-to-right wash, never an edge bar. */
 .drawer-pages a[aria-current="page"] { background: linear-gradient(90deg, rgba(224, 138, 94, 0.26), rgba(224, 138, 94, 0.04) 85%); color: #FFFFFF; }
 .drawer-group { margin: 22px 8px 8px; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; line-height: 1.3; }
@@ -272,6 +283,11 @@ html.hc { --scroll-thumb: #FFFFFF; --scroll-track: #000000; }
 .drawer .mod.is-done .num { background: var(--success); color: #14262B; }
 .drawer .mod.is-done .state { color: var(--success); }            /* 5.83:1 */
 .drawer .mod.is-open { background: var(--surface); }
+/* Hover: every clickable row brightens and gains a border, on top of the small slide to the right. */
+.drawer a.mod.is-done:hover { background: #355A4A; border-color: rgba(158, 214, 155, 0.6); }   /* white 7.75:1, green state 4.63:1 */
+.drawer a.mod.is-open:hover { background: var(--teal); border-color: rgba(255, 255, 255, 0.35); }
+.drawer a.mod.is-next:hover { background: #E89A72; }
+.drawer a.mod.is-redo:not(.is-next):hover { background: #5A4638; }
 .drawer .mod.is-next { background: var(--primary); color: var(--on-primary); box-shadow: 0 4px 16px rgba(224, 138, 94, 0.35); }
 .drawer .mod.is-next .num { background: var(--on-primary); color: var(--primary); }
 .drawer .mod.is-redo:not(.is-next) { background: #4A3A30; border-color: var(--primary); }  /* white text 10.83:1 */
@@ -301,12 +317,22 @@ dialog::backdrop { background: rgba(10, 20, 24, 0.65); }
   transition: transform var(--speed), background-color var(--speed);
 }
 .btn:hover { transform: translateY(-1px); }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+/* Inactive buttons, any style: the same grayish orange everywhere, so "not available yet" always looks the same. */
+.btn:disabled, .btn[aria-disabled="true"], .btn:disabled:hover, .btn[aria-disabled="true"]:hover {
+  background: #B39782; color: #14262B; border-color: transparent; opacity: 1; cursor: not-allowed; transform: none;
+}
+html.hc .btn:disabled, html.hc .btn[aria-disabled="true"] { background: #555555; color: #FFFFFF; border-color: #FFFFFF; }
 .btn-primary { background: var(--primary); color: var(--on-primary); }
 .btn-primary:hover { background: var(--primary-hover); }
 .btn-accent { background: var(--accent); color: #FFFFFF; border-color: var(--link); }
-.btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
-.btn-ghost:hover { background: var(--surface-2); }
+.btn-ghost { background: transparent; color: #F8C49E; border-color: rgba(224, 138, 94, 0.7); }  /* orange outline, like the Going deeper boxes */
+.btn-ghost:hover { background: rgba(224, 138, 94, 0.14); border-color: #E08A5E; }
+/* Run is green (go) and Reset code is red (danger), so their roles read at a glance. */
+.btn-run { background: var(--success); color: #14262B; }            /* 9.35:1 */
+.btn-run:hover { background: #B6E3B3; }
+.btn-danger { background: #C62828; color: #FFFFFF; }                /* 5.62:1 */
+.btn-danger:hover { background: #B71C1C; }
+html.hc .btn-run, html.hc .btn-danger { background: #000; color: #fff; border-color: #fff; }
 .btn-small { min-height: 44px; padding: 8px 16px; font-size: 0.95rem; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0; }
 
@@ -428,6 +454,9 @@ html.hc .status-chip { background: #000 !important; color: #fff !important; bord
   display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 12px;
   font-size: 0.85rem; font-weight: 700; background: var(--teal); color: #FFFFFF; width: fit-content;
 }
+/* Pill rows under a page title: a flex row, so wrapped pills keep a gap and every pill sits on the same line. */
+h1 + p.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+h1 + p.meta .badge { line-height: 1.4; }
 .badge-done { background: var(--success); color: #14262B; }
 .badge-locked { background: var(--surface-2); color: var(--muted); }
 .badge-redo { background: var(--primary); color: var(--on-primary); }
@@ -439,6 +468,20 @@ html.hc .badge { background: #000; color: #fff; }
 
 .progress { height: 14px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--border); overflow: hidden; }
 .progress > span { display: block; height: 100%; background: var(--primary); border-radius: 999px; transition: width 600ms ease; }
+/* Course progress ends in a finish flag: the bar runs into a round badge with the same border, so the two read as one piece.
+   The badge fills orange once every module is complete. */
+.progress-goal { display: flex; align-items: center; }
+.progress-goal .progress { flex: 1; margin-right: -18px; }
+.goal-flag {
+  position: relative; flex: none; width: 46px; height: 46px; border-radius: 50%; box-sizing: border-box;
+  display: grid; place-items: center; font-size: 1.5rem;
+  background: var(--surface-2); border: 2px solid var(--border); color: var(--muted);
+}
+.progress-goal.is-done .goal-flag { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.drawer-progress .goal-flag { width: 34px; height: 34px; font-size: 1.1rem; border-width: 0; background: var(--surface); }
+.drawer-progress .progress-goal .progress { margin-right: -14px; }
+.drawer-progress .progress-goal.is-done .goal-flag { background: var(--primary); }
+html.hc .goal-flag { background: #000; color: #fff; border: 2px solid #fff; }
 
 /* ---------- Module page ---------- */
 .module-banner { border-radius: var(--radius-lg); overflow: hidden; margin: 16px 0 0; position: relative; background: var(--surface-2); aspect-ratio: 21 / 8; box-shadow: var(--shadow); }
@@ -455,6 +498,12 @@ html.hide-deco .module-banner, html.hc .module-banner { display: none; }
 
 .deeper { background: rgba(76, 132, 141, 0.16); border: 1px solid rgba(76, 132, 141, 0.45); border-radius: var(--radius); padding: 4px 18px; margin: 16px 0; }
 .deeper summary { cursor: pointer; font-weight: 700; padding: 10px 0; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+/* Every expandable box (Going deeper, Slide text) has an orange border and an orange title, so it reads as something to open.
+   #F8C49E is 4.8:1 on the box over the page background, and higher on the darker panels. */
+.deeper { border-color: rgba(224, 138, 94, 0.55); }
+.deeper summary { color: #F8C49E; }
+.deeper summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+html.hc .deeper summary { color: var(--link); }
 
 pre.code-sample {
   background: var(--ij-bg); color: var(--ij-text); border-radius: var(--radius); padding: 16px 18px; overflow-x: auto;
@@ -472,9 +521,13 @@ pre.sample-out { background: var(--surface-2); border-radius: var(--radius); pad
 .data-table tr:last-child > :first-child { border-bottom-left-radius: var(--radius); }
 .data-table tr:last-child > :last-child { border-bottom-right-radius: var(--radius); }
 .data-table thead + tbody tr:first-child > :is(:first-child, :last-child) { border-radius: 0; }
+/* The header row is also the last row of its thead, so it would otherwise get rounded bottom corners. */
+.data-table thead tr:last-child > :is(:first-child, :last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 /* Row labels in the solid teal column get light separators, so each stat lines up with its value. */
 .data-table tbody tr + tr th { border-top: 1px solid rgba(255, 255, 255, 0.28); }
 .data-table tbody tr + tr td { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+/* The header row gets the same light separator as the row labels, so it reads apart from the body. */
+.data-table thead th { border-bottom: 1px solid rgba(255, 255, 255, 0.28); }
 .data-table caption { text-align: left; font-weight: 700; padding: 6px 0; }
 .data-table th { background: var(--teal); color: #FFFFFF; text-align: left; }
 .data-table td, .data-table th { padding: 10px 14px !important; vertical-align: top; }
@@ -539,7 +592,42 @@ html.no-motion .editor { transition: none; }
 .tk-call { color: #57AAF7; }                          /* method calls, colored as Corbin asked; 6.6:1 */
 .tk-scall { color: #57AAF7; font-style: italic; }    /* static calls such as Math.max, italic as in IntelliJ */
 .tk-sfield { color: #C77DBB; font-style: italic; }   /* static fields such as System.out */
+:not(pre) > code .tk-kw { color: #D39677; }      /* 4.81:1 on --surface-2 */
+:not(pre) > code .tk-str { color: #74B17C; }     /* 4.78:1 */
+:not(pre) > code .tk-num { color: #38B2BD; }     /* 4.75:1 */
+:not(pre) > code .tk-com { color: #9FA2AA; }     /* 4.72:1 */
+:not(pre) > code .tk-const, :not(pre) > code .tk-sfield { color: #CF8EC5; }  /* 4.79:1 */
 html.hc .tk-call, html.hc .tk-scall, html.hc .tk-sfield, html.hc .tk-kw, html.hc .tk-str, html.hc .tk-num, html.hc .tk-com, html.hc .tk-ann, html.hc .tk-fn, html.hc .tk-const { color: inherit; font-style: normal; }
+/* Locked tabs: the code is blurred behind an explanation until "View code"; then a small badge stays in the corner. */
+.editor { position: relative; }
+.editor > .gutter, .editor > .code-wrap { transition: filter 220ms ease; }
+.editor.is-blurred > .gutter, .editor.is-blurred > .code-wrap { filter: blur(6px); user-select: none; }
+html.no-motion .editor > .gutter, html.no-motion .editor > .code-wrap { transition: none; }
+.lock-layer { position: absolute; inset: 0; z-index: 2; padding: 32px 16px 16px; pointer-events: none; }
+.lock-layer.is-centered:not([hidden]) { display: flex; align-items: center; justify-content: center; padding: 16px; }
+.lock-layer.is-centered .lock-modal { position: static; margin: 0; }
+.lock-modal {
+  position: sticky; top: var(--lock-top, 30vh); margin: 0 auto; pointer-events: auto; width: min(440px, 100%);
+  box-sizing: border-box; padding: 22px 24px; text-align: center; background: var(--surface); border: 1px solid var(--teal-line);
+  border-radius: var(--radius-lg); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); animation: lock-in 200ms ease-out both;
+}
+@keyframes lock-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+html.no-motion .lock-modal { animation: none; }
+.lock-modal-icon {
+  width: 48px; height: 48px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary); color: var(--on-primary); font-size: 1.1rem;
+}
+.lock-modal-title { font-weight: 800; color: var(--heading); font-size: 1.1rem; margin: 10px 0 6px; }
+.lock-modal-text { margin: 0 0 16px; font-size: 0.95rem; line-height: 1.5; }
+.lock-badge {
+  position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--teal-line);
+  background: var(--surface); color: var(--link); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); transition: background-color var(--speed);
+}
+.lock-badge:hover { background: var(--teal); color: #FFFFFF; }
+.lock-layer[hidden], .lock-badge[hidden] { display: none; }
+html.hc .lock-modal, html.hc .lock-badge { background: #000000; border: 2px solid #FFFFFF; }
 /* Passed: a large green check over the editor until the learner moves on or returns to the code. */
 .editor-stage { position: relative; }
 .pass-overlay {
@@ -561,7 +649,7 @@ html.hc .tk-call, html.hc .tk-scall, html.hc .tk-sfield, html.hc .tk-kw, html.hc
 @keyframes pass-draw { from { stroke-dashoffset: 100; } }
 html.no-motion .pass-overlay, html.no-motion .pass-check path { animation: none; }
 html.hc .pass-overlay { background: rgba(0, 0, 0, 0.94); border-color: #FFFFFF; }
-.editor-help { font-size: 0.9rem; color: var(--muted); margin: 8px 0 0; }
+.editor-help { font-size: 0.9rem; color: var(--muted); margin: 8px 0 0; max-width: none; }  /* spans the full editor width */
 
 .console {
   background: #0F1F23; color: #F4EFEB; border-radius: var(--radius); padding: 14px 16px; min-height: 72px; max-height: 340px;
@@ -641,7 +729,75 @@ html.hc .browser-body input { background: #000; color: #fff; border-color: #fff;
   background: var(--surface-2); color: var(--text); font: inherit;
 }
 .field .help { color: var(--muted); font-size: 0.92rem; }
+.field input[type="text"]::placeholder { color: #9DA8AA; opacity: 1; } /* 4.95:1 on --surface-2, dimmer than typed text */
+html.hc .field input[type="text"]::placeholder { color: #BBBBBB; }
+/* Issue date: a calendar button inside the right edge of the field opens the browser's date picker. */
+.date-field { position: relative; max-width: 460px; }
+.date-field input[type="text"] { padding-right: 52px; }
+.date-btn {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 40px; height: 40px;
+  display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--link);
+  font-size: 1.15rem; cursor: pointer;
+}
+.date-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.date-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.12); }
+/* Calendar popover (js/datepicker.js): site surface, rounded corners, primary-colored selection. */
+.dp {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; width: 304px; box-sizing: border-box; padding: 14px;
+  background: var(--surface); border: 1px solid var(--teal-line); border-radius: var(--radius-lg);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); animation: dp-in 160ms ease-out;
+}
+@keyframes dp-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+html.no-motion .dp { animation: none; }
+.dp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.dp-title {
+  font-weight: 800; color: var(--heading); font-size: 1.05rem; border: 0; background: transparent; padding: 6px 12px;
+  border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; transition: background-color var(--speed);
+}
+.dp-title:hover { background: var(--surface-2); }
+.dp-title .fa-caret-down { font-size: 0.85rem; color: var(--link); }
+/* Month and year views: a 3 by 4 grid of pill buttons. */
+.dp-cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 6px 0 2px; }
+.dp-cell {
+  height: 44px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--text); font-weight: 600;
+  transition: background-color var(--speed), color var(--speed);
+}
+.dp-cell:hover:not(:disabled) { background: var(--teal); }
+.dp-cell.is-today { box-shadow: inset 0 0 0 2px var(--primary); }
+.dp-cell.is-selected, .dp-cell.is-selected:hover { background: var(--primary); color: var(--on-primary); font-weight: 800; }
+.dp-cell:disabled { opacity: 0.3; cursor: not-allowed; }
+:where(.dp) button { font: inherit; cursor: pointer; } /* low specificity, so the classes below can set weight and size */
+.dp-nav {
+  width: 36px; height: 36px; border-radius: 999px; border: 0; background: var(--surface-2); color: var(--text);
+  display: grid; place-items: center; transition: background-color var(--speed);
+}
+.dp-nav:hover:not(:disabled) { background: var(--teal); }
+.dp-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+.dp-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.dp-dow span { text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--muted); padding: 6px 0; letter-spacing: 0.04em; }
+.dp-day {
+  height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font-size: 0.92rem;
+  transition: background-color var(--speed), color var(--speed);
+}
+.dp-day:hover:not(:disabled) { background: var(--teal); }
+.dp-day.is-outside { color: var(--muted); opacity: 0.55; }
+.dp-day.is-today { box-shadow: inset 0 0 0 2px var(--primary); font-weight: 700; }
+.dp-day.is-selected, .dp-day.is-selected:hover { background: var(--primary); color: var(--on-primary); font-weight: 800; opacity: 1; }
+.dp-day:disabled { opacity: 0.25; cursor: not-allowed; }
+.dp button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.dp-foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.dp-link { border: 0; background: transparent; color: var(--link); font-weight: 700; padding: 6px 10px; border-radius: 999px; }
+.dp-link:hover { background: var(--surface-2); }
+.dp-today { background: var(--primary); color: var(--on-primary); padding: 6px 16px; }
+.dp-today:hover { background: var(--primary-hover); }
+html.hc .dp { border: 2px solid #FFFFFF; }
 .field .error-text { color: var(--error); font-weight: 600; }
+/* Required fields: a red asterisk after the label, and a red outline once a check finds a problem. */
+.field .req { color: var(--required); margin-left: 3px; }
+.field .req-note { color: var(--muted); font-size: 0.92rem; margin: 0 0 10px; }
+.field input[type="text"][aria-invalid="true"] { border-color: var(--required); outline: 2px solid var(--required); outline-offset: 1px; }
+#v-out ul { margin: 6px 0 0; padding-left: 22px; }
+#v-out li { margin: 2px 0; }
 
 /* ---------- Results ---------- */
 .score-ring { width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto;
@@ -701,7 +857,31 @@ html.no-motion .module-card:hover .card-media img { transform: none !important; 
 .slide { margin: 0; }
 .slide img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #0F1F23; border-radius: var(--radius-lg); border: 2px solid var(--teal-line); display: block; }
 .slides .ai-label { margin: 0 0 8px; }
-.slides .slide .ai-label { margin: 6px 4px 8px; }  /* the AI tag under each slide, spaced like the tag under images and the video */
+.slides .slide-ai { margin: 6px 4px 8px; }  /* the AI tag under the slide, spaced like the tag under images and the video */
+/* Slide controls sit right under the slide: Previous on the left edge, Next on the right edge, then the slide text. */
+.slide-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; }
+.slides .slide-text { margin-top: 0; }  /* its orange look comes from .deeper */
+/* Pagination dots sit inside the slide frame, centered along its bottom edge on a soft pill so they read on any slide.
+   Only the active dot is wider; it grows while the old one shrinks with the same timing, so the row's total width
+   never changes and the dots never jump. Each dot has a larger click area than its visible mark. */
+.slide-stage { position: relative; container-type: inline-size; }
+.slide-dots {
+  position: absolute; left: 50%; bottom: 1.5em; transform: translateX(-50%); display: flex; align-items: center;
+  padding: 0 1em; border-radius: 999px; background: rgba(15, 31, 35, 0.6);
+  font-size: clamp(3px, 0.98cqw, 8px); /* 1em = one dot; the row scales with the slide so it stays clear of the slide footer */
+}
+.slide-dot { width: auto; height: 3.25em; padding: 0 0.375em; font-size: inherit; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.slide-dot span {
+  display: block; width: 1em; height: 1em; border-radius: 999px; background: #D2CDC9; opacity: 0.5;
+  transition: width 300ms ease, background-color 300ms ease, opacity 300ms ease;
+}
+.slide-dot:hover span { opacity: 0.85; }
+.slide-dot[aria-current="true"] span { width: 3em; background: var(--primary); opacity: 1; }
+.slide-dot:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; border-radius: 999px; }
+html.no-motion .slide-dot span { transition: none; }
+html.hc .slide-dots { background: #000000; border: 1px solid #FFFFFF; }
+html.hc .slide-dot span { opacity: 1; background: #888888; }
+html.hc .slide-dot[aria-current="true"] span { background: var(--primary); }
 
 /* ---------- Code exercises: their own color, so they stand apart from lesson text ---------- */
 .panel.exercise {
@@ -709,13 +889,16 @@ html.no-motion .module-card:hover .card-media img { transform: none !important; 
   border: 2px solid #4C848D; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
 }
 .panel.exercise.is-passed { border-color: var(--success); }
-.exercise-tag {
-  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 4px 12px; border-radius: 999px;
-  background: rgba(76, 132, 141, 0.28); color: #CFE6E9; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.02em;
-}
-.panel.exercise > h2 { margin-top: 4px; }
+.panel.exercise > h2 { margin-top: 0; }
 html.hc .panel.exercise { background: #000; border-color: #fff; }
-html.hc .exercise-tag { background: #000; color: #fff; border: 1px solid #fff; }
+/* On the dark exercise panels only, inline code takes the editor's own background and token colors. */
+.panel.exercise :not(pre) > code { background: var(--ij-bg); color: var(--ij-text); }
+.panel.exercise :not(pre) > code .tk-kw { color: #CF8E6D; }
+.panel.exercise :not(pre) > code .tk-str { color: #6AAB73; }
+.panel.exercise :not(pre) > code .tk-num { color: #2AACB8; }
+.panel.exercise :not(pre) > code .tk-com { color: #8C9099; }
+.panel.exercise :not(pre) > code .tk-const, .panel.exercise :not(pre) > code .tk-sfield { color: #C77DBB; }
+html.hc .panel.exercise :not(pre) > code { background: #000; color: #fff; }
 
 /* ---------- Code suggestions (autocomplete), styled like IntelliJ's completion popup ---------- */
 .ac-list {
@@ -765,3 +948,34 @@ html.hc .ac-item[aria-selected="true"] { outline: 2px solid #FFD700; background:
 .dev-tools .btn { width: 100%; margin-top: 8px; justify-content: center; }
 .dev-tools .dev-note { margin: 8px 0 0; font-size: 0.8rem; opacity: 0.85; }
 .kv-table th[scope="row"] { width: 210px; } /* label columns line up across the results tables */
+
+/* The site logo used as the code icon in headings, tags and buttons (replaces Font Awesome's </> glyph). */
+/* An icon in the logo's orange rounded tile, the same size and shape as .logo-icon, so a row of them matches. */
+.icon-tile { display: inline-block; overflow: hidden; width: 1.1em; height: 1.1em; line-height: 1.1em; text-align: center; vertical-align: -0.18em; border-radius: 0.28em; background: #E08A5E; color: #14262B; flex: none; }
+.icon-tile i { font-size: 0.66em; vertical-align: 0.06em; }  /* overflow: hidden puts the baseline at the bottom edge, exactly like the logo image */
+html.hc .icon-tile { background: #fff; color: #000; }
+.logo-icon { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.18em; border-radius: 0.28em; flex: none; }
+.btn .logo-icon { vertical-align: middle; }
+.btn-primary .logo-icon { box-shadow: 0 0 0 1.5px var(--on-primary); } /* keeps the orange logo distinct on an orange button */
+
+/* Confirmation dialog (js/confirm.js), used instead of the browser's confirm() box. Text is --text on --surface-2
+   (well above 4.5:1), buttons are the site's 44px+ pills, and keyboard focus shows the site's focus ring. */
+dialog.confirm-dialog {
+  width: min(460px, calc(100vw - 32px)); box-sizing: border-box; padding: 26px 26px 22px; text-align: center;
+  background: var(--surface-2); color: var(--text); border: 2px solid var(--teal-line); border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+dialog.confirm-dialog[open] { animation: confirm-in 180ms ease-out; }
+@keyframes confirm-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+html.no-motion dialog.confirm-dialog[open] { animation: none; }
+.confirm-icon {
+  width: 52px; height: 52px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary); color: var(--on-primary); font-size: 1.3rem;
+}
+.confirm-icon.is-danger { background: var(--accent); color: #FFFFFF; }
+.confirm-title { margin: 12px 0 8px; font-size: 1.3rem; color: var(--heading); }
+.confirm-message { margin: 0 0 20px; line-height: 1.55; }
+.confirm-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.confirm-actions .btn { min-width: 140px; }
+dialog.confirm-dialog .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+html.hc dialog.confirm-dialog { background: #000000; border-color: #FFFFFF; }

@@ -124,7 +124,7 @@ const TASK_IDS_KEY = 'jzb-task-ids';
 let taskIds = {};
 try { taskIds = JSON.parse(localStorage.getItem(TASK_IDS_KEY) || '{}'); } catch (e) { taskIds = {}; }
 // Fallback so gating works before a module page has been opened.
-const DEFAULT_TASKS = { 0: ['hello'], 1: ['split'], 2: ['grade', 'ticket'], 3: ['fizzbuzz', 'guess'], 4: ['mathutils'], 5: ['bankaccount'], 6: ['concise'], 7: ['contacts'], 8: ['safebank'], 9: ['shapes'], 10: ['factory', 'builder'], 11: ['router'], 12: ['hasher', 'jwt'] };
+const DEFAULT_TASKS = { 0: ['hello'], 1: ['split'], 2: ['grade', 'ticket'], 3: ['fizzbuzz', 'guess'], 4: ['mathutils'], 5: ['bankaccount'], 6: ['concise'], 7: ['contacts'], 8: ['safebank'], 9: ['shapes'], 10: ['factory', 'builder'], 11: ['bookjson', 'router'], 12: ['hasher', 'jwt'] };
 
 export function registerTasks(id, ids) {
   taskIds[id] = ids;
